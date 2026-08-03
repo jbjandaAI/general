@@ -1,0 +1,1258 @@
+\documentclass[11pt]{article}
+
+% Keep generated PDFs free of machine-specific build timestamps and trailer identifiers.
+\ifdefined\pdfinfoomitdate
+  \pdfinfoomitdate=1
+  \pdftrailerid{}
+  \pdfsuppressptexinfo=15
+\fi
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=0.78in,headheight=15pt]{geometry}
+\usepackage{xcolor}
+\usepackage{microtype}
+% Git options need two literal hyphens; typewriter ligatures must not turn -- into an en dash.
+\DisableLigatures{encoding=T1,family=lmtt}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+\definecolor{GitOrange}{HTML}{D94F30}
+\definecolor{Navy}{HTML}{17324D}
+\definecolor{Sky}{HTML}{EAF4FA}
+\definecolor{PaleGreen}{HTML}{EAF7EF}
+\definecolor{PaleYellow}{HTML}{FFF7D6}
+\definecolor{PaleRed}{HTML}{FCEBE8}
+\definecolor{Ink}{HTML}{202A33}
+\definecolor{Muted}{HTML}{5F6B76}
+\definecolor{CodeBg}{HTML}{F4F6F8}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Navy,
+  urlcolor=GitOrange,
+  pdftitle={Git Terms and Important Commands},
+  pdfauthor={Beginner Reference Guide}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textcolor{Muted}{Git Terms and Important Commands}}
+\rhead{\textcolor{Muted}{Beginner Reference}}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\titleformat{\section}{\Large\bfseries\color{Navy}}{\thesection}{0.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{Navy}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{Navy}}{}{0pt}{}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=1.6em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setcounter{tocdepth}{1}
+
+\lstdefinestyle{terminalstyle}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{black!12},
+  framerule=0.4pt,
+  xleftmargin=5pt,
+  xrightmargin=5pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  showstringspaces=false,
+  literate={~}{{\textasciitilde}}1
+}
+\lstnewenvironment{terminal}{\lstset{style=terminalstyle}}{}
+
+\newcommand{\term}[1]{\textbf{\textcolor{Navy}{#1}}}
+% Detokenizing preserves literal Git syntax such as HEAD~1 and stash@{0}.
+\newcommand{\key}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\placeholder}[1]{\textit{$\langle$#1$\rangle$}}
+
+\newtcolorbox{commandbox}[1]{
+  breakable,
+  colback=white,
+  colframe=Navy!55,
+  colbacktitle=Navy,
+  coltitle=white,
+  fonttitle=\bfseries\ttfamily,
+  title={#1},
+  arc=2pt,
+  boxrule=0.7pt,
+  left=7pt,right=7pt,top=5pt,bottom=5pt,
+  before skip=8pt,after skip=8pt
+}
+\newtcolorbox{tipbox}[1][Beginner tip]{
+  breakable,colback=PaleGreen,colframe=green!45!black,
+  title={#1},fonttitle=\bfseries,coltitle=black,arc=2pt,boxrule=0.6pt
+}
+\newtcolorbox{warningbox}[1][Use care]{
+  breakable,colback=PaleRed,colframe=GitOrange,
+  title={#1},fonttitle=\bfseries,coltitle=black,arc=2pt,boxrule=0.7pt
+}
+\newtcolorbox{notebox}[1][Remember]{
+  breakable,colback=Sky,colframe=Navy!55,
+  title={#1},fonttitle=\bfseries,coltitle=black,arc=2pt,boxrule=0.6pt
+}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+
+\begin{titlepage}
+  \pagecolor{Navy}
+  \color{white}
+  \vspace*{0.12\textheight}
+  {\Huge\bfseries Git Terms and Important Commands\par}
+  \vspace{0.45cm}
+  {\LARGE A beginner-friendly definition-of-terms guide\par}
+  \vspace{1.2cm}
+  {\large Learn the mental model, understand the vocabulary, and choose safer commands with confidence.\par}
+  \vfill
+  \begin{tcolorbox}[colback=white!8!Navy,colframe=white!40!Navy,coltext=white,arc=3pt]
+    Based on the built-in help for Git 2.43.0 (\key{git --help},
+    \key{git help -a}, \key{git help -g}, and command-specific help).
+    Command details can vary slightly with Git version.
+  \end{tcolorbox}
+  \vspace{0.6cm}
+  {\large 3 August 2026\par}
+\end{titlepage}
+\nopagecolor
+\color{Ink}
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{How to use this guide}
+
+This is a definition-of-terms document and a practical command reference. Start with
+Sections~\ref{sec:model}--\ref{sec:first} if Git is new to you. Look up unfamiliar words
+in Section~\ref{sec:glossary}. Use the command entries in Sections~\ref{sec:create}--
+\ref{sec:special} when you know the task you want to perform.
+
+Each command entry explains:
+
+\begin{itemize}
+  \item \textbf{Meaning}: what the command changes or displays.
+  \item \textbf{Use it when}: the situation it is meant for.
+  \item \textbf{Examples}: realistic forms you can adapt.
+  \item \textbf{Watch for}: a common surprise or safety issue.
+\end{itemize}
+
+Examples use names such as \key{main}, \key{feature/login}, \key{origin}, and
+\key{README.md}. Replace those names with ones from your repository. Lines beginning
+with \texttt{\$} represent commands typed in a terminal; do not type the dollar sign.
+
+\begin{tipbox}
+When unsure, run \key{git status}. Git usually describes the current state and suggests
+a suitable next command. For exact help, run \key{git help command} (full manual) or
+\key{git command -h} (short help), replacing \key{command} with a command name.
+\end{tipbox}
+
+\subsection{Scope: what ``important'' means here}
+
+Git contains more than 150 commands, including internal ``plumbing,'' server helpers,
+and migration tools. Memorizing all of them would not help a beginner. This guide fully
+introduces the everyday commands printed by \key{git --help}, then covers the most useful
+recovery, investigation, and advanced porcelain commands from \key{git help -a}. Low-level
+implementation commands are defined as a category but are intentionally not taught as a
+normal workflow.
+
+\section{The mental model}\label{sec:model}
+
+Git is a distributed version control system. It records snapshots of a project and lets
+people exchange those snapshots. Most Git confusion disappears when you know which of
+four places a command reads or changes.
+
+\begin{center}
+\begin{tcolorbox}[width=0.96\textwidth,colback=Sky,colframe=Navy!60,arc=2pt]
+\centering
+\resizebox{0.94\linewidth}{!}{%
+\textbf{Working tree} $\xrightarrow{\quad\texttt{git add}\quad}$
+\textbf{Staging area} $\xrightarrow{\quad\texttt{git commit}\quad}$
+\textbf{Local repository} $\xrightarrow{\quad\texttt{git push}\quad}$
+\textbf{Remote repository}}\\[7pt]
+\small Edit files $\longrightarrow$ choose the next snapshot $\longrightarrow$
+save local history $\longrightarrow$ share committed history
+\end{tcolorbox}
+\end{center}
+
+The return direction matters too: \key{git fetch} updates your knowledge of a remote;
+\key{git merge} or \key{git rebase} integrates commits; \key{git restore} copies file
+content back from the staging area or a commit.
+
+\subsection{A commit graph, not a row of file versions}
+
+Each commit stores a project snapshot, author information, a message, and the identifier
+of its parent commit (or parents after some merges). Those links form a graph. A branch is
+only a movable name pointing to one commit. \key{HEAD} normally points to the branch you
+currently have checked out.
+
+\begin{terminal}
+o---o---o  main
+     \
+      o---o  feature/login  <-- HEAD
+\end{terminal}
+
+New commits extend the current branch. Switching branches changes which snapshot is in
+the working tree. Merging adds one history to another; rebasing copies commits onto a new
+base.
+
+\subsection{The file states}
+
+\begin{center}
+\begin{tabularx}{0.96\textwidth}{>{\raggedright\arraybackslash\bfseries}p{0.19\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+State & Meaning & Typical next action \\
+\midrule
+Untracked & The file exists in the working tree but Git has never recorded it. &
+\key{git add file} or add a pattern to \key{.gitignore}. \\
+Tracked, unchanged & The working-tree content matches the index and current commit. &
+Edit it when needed; no Git action is required. \\
+Modified, unstaged & A tracked file differs from the staging area. &
+Review with \key{git diff}, then add or restore it. \\
+Staged & The index contains a change selected for the next commit. &
+Review with \key{git diff --staged}, then commit or unstage it. \\
+Committed & A snapshot is stored in the local repository. &
+Continue working or push it to a remote. \\
+Ignored & A matching ignore rule normally keeps an untracked file out of status/add. &
+Leave it local; ignored does not mean deleted. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{notebox}
+Staging is not uploading. Committing is not uploading either. Only a network command such
+as \key{git push} sends your local commits to a remote.
+\end{notebox}
+
+\section{Reading Git command syntax}
+
+The general form is \key{git command [options] [arguments]}. Documentation uses these
+conventions:
+
+\begin{center}
+\begin{tabularx}{0.96\textwidth}{p{0.24\textwidth}X}
+\toprule
+Notation & Meaning \\
+\midrule
+\key{<file>} & Replace the placeholder, including angle brackets, with a real value. \\
+\key{[--option]} & Square brackets mean the item is optional; do not type the brackets. \\
+\key{<file>...} & Supply one or more values. The dots mean the item may repeat. \\
+\key{-m} / \key{--message} & A short and long spelling of an option. \\
+\key{--} & End of options. Everything after this is treated as a path or other argument. \\
+\texttt{HEAD\textasciitilde1} & The first parent of \key{HEAD}; often the previous commit. \\
+\key{main..topic} & Commits reachable from \key{topic} but not from \key{main}. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Options are command-specific. For example, \key{-u} means ``set upstream'' for
+\key{git push}, but means ``include tracked-file updates'' for \key{git add}. Never assume
+a short option means the same thing everywhere.
+
+\section{First-time setup and first workflow}\label{sec:first}
+
+\subsection{Identify yourself}
+
+Git writes a name and email into each new commit. These do not log you into a hosting
+service.
+
+\begin{terminal}
+$ git config --global user.name "Example User"
+$ git config --global user.email "example@example.invalid"
+$ git config --global init.defaultBranch main
+$ git config --global --list
+\end{terminal}
+
+Use \key{--local} instead of \key{--global} to override a value for one repository.
+Authentication for GitHub, GitLab, or another host is separate and usually uses an SSH
+key or a credential helper.
+
+\subsection{Start locally}
+
+\begin{terminal}
+$ mkdir my-project
+$ cd my-project
+$ git init
+$ git status
+$ git add README.md
+$ git diff --staged
+$ git commit -m "Add project README"
+\end{terminal}
+
+\subsection{Or copy an existing project}
+
+\begin{terminal}
+$ git clone https://example.com/team/project.git
+$ cd project
+$ git status
+\end{terminal}
+
+\subsection{A safe everyday loop}
+
+\begin{terminal}
+$ git switch -c feature/login
+# edit and test files
+$ git status
+$ git diff
+$ git add --patch
+$ git diff --staged
+$ git commit -m "Validate login form"
+$ git fetch origin
+$ git push -u origin feature/login
+\end{terminal}
+
+After the first \key{push -u}, later pushes from that branch can usually be just
+\key{git push}.
+
+\section{Glossary of Git terms}\label{sec:glossary}
+
+\subsection*{A--C}
+
+\term{Ancestor.} A commit reached by repeatedly following parent links from another
+commit. Your branch usually contains all ancestors of its tip.
+
+\term{Bare repository.} A repository with Git data but no working tree, often used as a
+shared server-side repository. Beginners normally work in a non-bare repository.
+
+\term{Blob.} Git's internal object containing a file's data. A blob does not itself store
+the file name; a tree object associates names with blobs and other trees.
+
+\term{Branch.} A movable reference to a commit, commonly used for an independent line of
+work. Creating a branch is cheap; it does not duplicate the project directory.
+
+\term{Checkout.} Depending on context, either making a commit/branch appear in the
+working tree or the older multi-purpose \key{git checkout} command. Prefer
+\key{git switch} for branches and \key{git restore} for files in new scripts and learning
+material.
+
+\term{Clone.} A new local repository copied from another repository. A clone normally
+includes history, creates a remote named \key{origin}, and checks out an initial branch.
+
+\term{Commit (noun).} An immutable Git object recording a project snapshot plus metadata
+and parent commit identifiers. A commit's object ID identifies its exact content.
+
+\term{Commit (verb).} To create a commit from the current staging area. Unstaged changes
+are normally not included.
+
+\term{Commit graph.} The network formed by commits and their parent links. Branches and
+tags provide human-friendly names for points in this graph.
+
+\term{Conflict.} A situation Git cannot resolve automatically, such as two histories
+changing the same lines differently. You edit the affected files, remove conflict
+markers, stage the resolutions, and continue or commit.
+
+\subsection*{D--H}
+
+\term{Detached HEAD.} A state where \key{HEAD} points directly to a commit instead of a
+branch. You may inspect and even commit, but new commits can become hard to find after
+switching away unless you create a branch.
+
+\term{Distributed version control system (DVCS).} A system in which each normal clone has
+its own repository and history. Most Git operations are local; no central server is
+required, though teams commonly use one.
+
+\term{Fast-forward.} Moving a branch pointer forward because the target commit already
+descends from the current tip. No merge commit is required.
+
+\term{Fetch.} Downloading objects and remote references without integrating them into
+your current branch. Fetch is a safe way to see what changed remotely.
+
+\term{Fork.} A hosting-platform copy of a repository under another account. It is not a
+special Git object or core Git command. A fork is typically represented locally as
+another remote.
+
+\term{Hash / object ID (OID).} The hexadecimal identifier calculated from a Git object's
+type and content, often shown in abbreviated form. People commonly say ``SHA,'' although
+repositories may use SHA-1 or SHA-256 depending on their object format.
+
+\term{HEAD.} The symbolic name for your current checkout. It normally refers to the
+current branch, whose tip is the current commit. \key{HEAD~1} means its first parent.
+
+\term{Hook.} A program Git can run at certain events, such as before a commit or push.
+Hooks are local by default and may enforce checks. Do not run an untrusted hook blindly.
+
+\subsection*{I--P}
+
+\term{Index / staging area.} Git's proposed content for the next commit. \key{git add}
+copies changes into it; \key{git commit} turns its current state into a commit. ``Index''
+and ``staging area'' mean the same thing in normal use.
+
+\term{Merge.} Integrating histories by combining their tips. A merge may fast-forward or
+create a commit with multiple parents.
+
+\term{Merge base.} A best common ancestor used as a comparison point for a three-way
+merge or diff.
+
+\term{Object.} Immutable data stored by Git. The main types are blobs (file content),
+trees (directory snapshots), commits (snapshot plus history/metadata), and annotated tags.
+
+\term{Origin.} The conventional default name for the repository a project was cloned
+from. It has no magical privileges and can be renamed or point anywhere.
+
+\term{Parent.} A preceding commit named by a commit. Ordinary commits usually have one
+parent, root commits have none, and merge commits normally have two or more.
+
+\term{Patch / diff / hunk.} A diff describes line-level changes. A hunk is one contiguous
+region in that diff. Patch mode (often \key{-p}) lets you choose hunks interactively.
+
+\term{Pathspec.} Git's syntax for selecting paths. It may be a file, directory, glob-like
+pattern, or special expression. Use \key{--} before paths that could look like options or
+revision names.
+
+\term{Plumbing.} Low-level commands intended to build tools and scripts, such as
+\key{git cat-file} and \key{git update-ref}. Most people use porcelain commands instead.
+
+\term{Porcelain.} User-facing Git commands with workflows meant for humans, such as
+\key{status}, \key{commit}, and \key{switch}. Some commands offer a stable
+\key{--porcelain} output format for scripts.
+
+\term{Pull.} Fetching and then integrating changes, using merge by default unless
+configured otherwise. Because it combines two steps, inspect or configure its behavior
+rather than treating it as magic synchronization.
+
+\term{Pull request / merge request.} A hosting-service review and collaboration feature,
+not a core Git command and not the same operation as \key{git pull}.
+
+\term{Push.} Sending objects and requesting updates to references in another repository.
+A push shares already committed work; it does not send uncommitted changes.
+
+\subsection*{R--W}
+
+\term{Rebase.} Replaying commits on a different base, producing new commit IDs. It can
+make history linear, but rewriting already-shared commits disrupts collaborators.
+
+\term{Reference (ref).} A name pointing to an object ID. Local branches, remote-tracking
+branches, and tags are common reference types.
+
+\term{Reflog.} A local, time-limited record of where references such as \key{HEAD} have
+pointed. It is often a safety net for finding commits after reset or rebase. It is not
+normally shared by pushing.
+
+\term{Refspec.} A mapping used by fetch or push to say which source reference updates
+which destination reference. Simple pushes infer it; advanced forms look like
+\key{source:destination}.
+
+\term{Remote.} A short local name plus URLs used to fetch from or push to another
+repository. A remote is configuration, not a live folder mounted into your project.
+
+\term{Remote-tracking branch.} A local, read-only record of a remote branch's last known
+state, such as \key{origin/main}. Fetch updates it, and a successful push may update it;
+it is not a live view of the server, and you do not commit directly on it.
+
+\term{Repository.} The Git database and references storing project history, usually in a
+hidden \key{.git} directory beside a working tree.
+
+\term{Reset.} Moving a branch/\key{HEAD} and optionally resetting the index and working
+tree. Its modes have very different effects; \key{--hard} can discard uncommitted work.
+
+\term{Revision.} A name or expression identifying a commit or set of commits: an object
+ID, branch, tag, \key{HEAD}, \key{HEAD~2}, or a range such as \key{main..topic}.
+
+\term{Root commit.} The first commit in a history; it has no parent.
+
+\term{Stash.} Commit-like objects used to set aside working-tree and index changes for
+later reapplication. Stashes are local unless explicitly transferred by other means.
+
+\term{Tag.} A stable name for an object, usually a release commit. Annotated tags also
+store a message, tagger, date, and optional signature; lightweight tags are simple refs.
+
+\term{Tracked file.} A path recorded in the index. It may be unchanged, modified, or
+staged. Adding a tracked file to \key{.gitignore} does not stop tracking it.
+
+\term{Tracking / upstream branch.} A branch relationship used by status, pull, and push.
+For example, local \key{main} may track \key{origin/main}. This is separate from a remote
+that teams happen to name \key{upstream}.
+
+\term{Tree.} An internal object representing one directory level in a snapshot, mapping
+names to blobs and subtrees (and recording modes).
+
+\term{Untracked file.} A working-tree file that is neither recorded in the index nor
+ignored. Git will not include it in a commit until it is added.
+
+\term{Working tree / worktree.} Files checked out for you to edit. A repository normally
+has one main working tree and can have additional linked working trees via
+\key{git worktree}.
+
+\section{Create, configure, and get help}\label{sec:create}
+
+\begin{commandbox}{git help}
+\textbf{Meaning.} Display Git's overview, a command manual, or a concept guide.
+
+\textbf{Use it when.} You need authoritative details for the installed Git version.
+\begin{terminal}
+$ git --help
+$ git help status
+$ git help -a       # list commands
+$ git help -g       # list concept guides
+$ git status -h    # concise command help
+\end{terminal}
+The full manual may open in a pager; press \key{q} to quit. Online manuals are available
+at \url{https://git-scm.com/docs}.
+\end{commandbox}
+
+\begin{commandbox}{git version}
+\textbf{Meaning.} Print the installed Git version. The common spelling is
+\key{git --version}.
+\begin{terminal}
+$ git --version
+git version 2.43.0
+\end{terminal}
+Version information matters when documentation mentions a newly added option or command.
+\end{commandbox}
+
+\begin{commandbox}{git config}
+\textbf{Meaning.} Read or write settings at system, global (user), local (repository), or
+worktree scope.
+\begin{terminal}
+$ git config --global user.name "Ada Lovelace"
+$ git config --get user.email
+$ git config --list --show-origin
+$ git config --local pull.rebase false
+\end{terminal}
+More specific scopes override broader ones. \key{--show-origin} helps explain where a
+surprising setting came from. Avoid copying configuration you do not understand.
+\end{commandbox}
+
+\begin{commandbox}{git init}
+\textbf{Meaning.} Create an empty repository in an existing or new directory. It creates
+Git metadata but does not make an initial commit.
+\begin{terminal}
+$ git init
+$ git init -b main new-project
+\end{terminal}
+Do not initialize inside another repository unless you intentionally want nesting.
+\end{commandbox}
+
+\begin{commandbox}{git clone}
+\textbf{Meaning.} Create a repository from another repository, configure \key{origin},
+fetch history, and usually check out an initial branch.
+\begin{terminal}
+$ git clone https://example.com/team/project.git
+$ git clone https://example.com/team/project.git local-name
+$ git clone --recurse-submodules https://example.com/team/project.git
+\end{terminal}
+A clone is independent: commits happen locally until pushed. A shallow clone made with
+\key{--depth} omits older history and can limit some operations.
+\end{commandbox}
+
+\section{Inspect state and history}\label{sec:inspect}
+
+\begin{commandbox}{git status}
+\textbf{Meaning.} Show the current branch, staged changes, unstaged changes, untracked
+files, and ahead/behind information.
+\begin{terminal}
+$ git status
+$ git status --short --branch
+\end{terminal}
+It is read-only and safe to run frequently. In short output, the left column describes
+the index and the right column describes the working tree.
+\end{commandbox}
+
+\begin{commandbox}{git diff}
+\textbf{Meaning.} Compare content. With no arguments it shows unstaged changes; with
+\key{--staged} it shows staged changes against \key{HEAD}.
+\begin{terminal}
+$ git diff
+$ git diff --staged
+$ git diff main...feature/login
+$ git diff --stat HEAD~3 HEAD
+\end{terminal}
+Three dots compare from a merge base and are useful for reviewing a topic branch.
+\key{--stat} summarizes files instead of showing every line.
+\end{commandbox}
+
+\begin{commandbox}{git log}
+\textbf{Meaning.} Walk through commit history, with filters and formatting.
+\begin{terminal}
+$ git log --oneline --decorate --graph --all
+$ git log -p -- README.md
+$ git log --author="Ada" --since="2 weeks ago"
+$ git log -S "oldFunctionName" --all
+\end{terminal}
+\key{--} separates revisions/options from paths. \key{-S} finds commits where the count
+of a text string changed; \key{-G} searches changed lines with a regular expression.
+\end{commandbox}
+
+\begin{commandbox}{git show}
+\textbf{Meaning.} Display a Git object. For a commit it normally shows metadata and its
+patch.
+\begin{terminal}
+$ git show HEAD
+$ git show a1b2c3d
+$ git show v1.0:README.md
+$ git show --stat HEAD
+\end{terminal}
+The \key{revision:path} form prints a file as stored in that revision without changing
+your working tree.
+\end{commandbox}
+
+\begin{commandbox}{git blame}
+\textbf{Meaning.} Annotate each line of a file with the last commit that changed it.
+\begin{terminal}
+$ git blame README.md
+$ git blame -L 20,40 src/app.js
+\end{terminal}
+Use blame to find context, not to assign blame to a person: later formatting or refactors
+can hide the true origin of a line.
+\end{commandbox}
+
+\begin{commandbox}{git grep}
+\textbf{Meaning.} Search tracked content quickly, optionally in another revision.
+\begin{terminal}
+$ git grep -n "TODO"
+$ git grep -n "oldName" HEAD~5
+\end{terminal}
+By default it searches tracked files in the working tree. Use ordinary search tools when
+you specifically need every untracked or ignored file.
+\end{commandbox}
+
+\begin{commandbox}{git shortlog}
+\textbf{Meaning.} Summarize commits, commonly grouped by author.
+\begin{terminal}
+$ git shortlog -sn --all
+$ git shortlog v1.0..v2.0
+\end{terminal}
+It is useful for release notes or contribution summaries, but authors may appear more
+than once if their name/email changed and no mailmap normalizes them.
+\end{commandbox}
+
+\begin{commandbox}{git describe}
+\textbf{Meaning.} Give a commit a human-readable name based on a nearby tag.
+\begin{terminal}
+$ git describe --tags --always
+\end{terminal}
+Build systems often use it for version labels. The output is descriptive; it does not
+create a tag.
+\end{commandbox}
+
+\section{Select and record changes}\label{sec:record}
+
+\begin{commandbox}{git add}
+\textbf{Meaning.} Copy selected working-tree content into the index for the next commit.
+It stages additions, modifications, and deletions.
+\begin{terminal}
+$ git add README.md src/
+$ git add --patch
+$ git add --all
+\end{terminal}
+\key{--patch} lets you select hunks and is excellent for focused commits. Review afterward
+with \key{git diff --staged}. \key{git add .} stages changes under the current directory;
+\key{--all} stages changes throughout the repository.
+\end{commandbox}
+
+\begin{commandbox}{git commit}
+\textbf{Meaning.} Create a new commit containing the current index and move the current
+branch to it.
+\begin{terminal}
+$ git commit -m "Explain the reason for the change"
+$ git commit
+$ git commit --amend
+\end{terminal}
+Without \key{-m}, Git opens an editor. A good message states the outcome and reason.
+\key{--amend} replaces the previous commit with a new one; avoid amending a commit others
+already use unless your team expects history rewriting.
+\end{commandbox}
+
+\begin{commandbox}{git restore}
+\textbf{Meaning.} Restore file content in the working tree and/or index. It does not move
+the branch.
+\begin{terminal}
+$ git restore README.md
+$ git restore --staged README.md
+$ git restore --source=HEAD~1 -- README.md
+$ git restore --patch src/app.js
+\end{terminal}
+The first command discards unstaged edits to a tracked file. The second unstages while
+keeping the working-tree edit. Untracked files are not restored from nowhere.
+\end{commandbox}
+
+\begin{commandbox}{git rm}
+\textbf{Meaning.} Remove a tracked path from both the working tree and index, staging the
+deletion.
+\begin{terminal}
+$ git rm obsolete.txt
+$ git rm -r old-directory/
+$ git rm --cached generated.log
+\end{terminal}
+\key{--cached} stops tracking but leaves the working file. Add an ignore rule too if the
+file should remain untracked.
+\end{commandbox}
+
+\begin{commandbox}{git mv}
+\textbf{Meaning.} Move or rename a path and stage the resulting change.
+\begin{terminal}
+$ git mv old-name.md new-name.md
+\end{terminal}
+Git does not permanently store ``rename'' as a special history fact; commands detect
+renames by content similarity. An ordinary filesystem move followed by \key{git add -A}
+usually produces the same commit.
+\end{commandbox}
+
+\section{Branches and integration}\label{sec:branches}
+
+\begin{commandbox}{git branch}
+\textbf{Meaning.} List, create, rename, or delete branch references. It does not switch
+branches when creating one.
+\begin{terminal}
+$ git branch --all --verbose
+$ git branch feature/login
+$ git branch -m better-name
+$ git branch -d feature/login
+\end{terminal}
+\key{-d} refuses to delete a branch not fully merged; \key{-D} forces deletion. Deleting
+a branch removes the name, not necessarily its commits, but recovery may become harder.
+\end{commandbox}
+
+\begin{commandbox}{git switch}
+\textbf{Meaning.} Switch the working tree to another branch, or create and switch to a
+new branch.
+\begin{terminal}
+$ git switch main
+$ git switch -c feature/login
+$ git switch -c hotfix origin/main
+$ git switch -
+\end{terminal}
+Git may refuse if switching would overwrite local changes. Commit, stash, or deliberately
+discard them first. \key{git switch -} returns to the previous branch.
+\end{commandbox}
+
+\begin{commandbox}{git checkout (older multi-purpose command)}
+\textbf{Meaning.} Historically switches branches and restores paths. It remains widely
+used and is needed for some advanced forms.
+\begin{terminal}
+$ git checkout main
+$ git checkout -b feature/login
+$ git checkout -- README.md
+\end{terminal}
+The same-looking arguments can mean a branch or a path. Beginners should prefer
+\key{git switch} for branches and \key{git restore} for files because their intent is
+clearer.
+\end{commandbox}
+
+\begin{commandbox}{git merge}
+\textbf{Meaning.} Integrate another history into the current branch, either by
+fast-forwarding or by creating a merge commit.
+\begin{terminal}
+$ git switch main
+$ git merge feature/login
+$ git merge --abort
+\end{terminal}
+Always check which branch is current: you merge \emph{the named branch into the current
+branch}. If conflicts occur, resolve and stage files, then run \key{git commit} or
+\key{git merge --continue}. Use \key{--abort} to return to the pre-merge state when
+possible.
+\end{commandbox}
+
+\begin{commandbox}{git rebase}
+\textbf{Meaning.} Reapply commits from the current branch on a new base, creating new
+commits with new object IDs.
+\begin{terminal}
+$ git switch feature/login
+$ git rebase main
+$ git rebase --continue
+$ git rebase --abort
+$ git rebase -i HEAD~3
+\end{terminal}
+Interactive mode can reorder, combine, edit, or drop commits. Rebase cleanly organizes
+private work; rebasing shared history normally forces collaborators to reconcile rewritten
+commits.
+\end{commandbox}
+
+\begin{commandbox}{git cherry-pick}
+\textbf{Meaning.} Apply the change introduced by selected existing commit(s) as new
+commit(s) on the current branch.
+\begin{terminal}
+$ git cherry-pick a1b2c3d
+$ git cherry-pick --abort
+\end{terminal}
+The copied commit gets a new ID. Use this for deliberate selective transfer, not as the
+default way to combine whole branches.
+\end{commandbox}
+
+\begin{commandbox}{git revert}
+\textbf{Meaning.} Create a new commit that reverses an earlier commit's changes.
+\begin{terminal}
+$ git revert a1b2c3d
+$ git revert --no-commit a1b2c3d e4f5a6b
+\end{terminal}
+Revert preserves existing history and is usually the safest way to undo a published
+commit. Reverting a merge requires choosing a mainline parent and deserves extra care.
+\end{commandbox}
+
+\begin{commandbox}{git tag}
+\textbf{Meaning.} List or create stable names, most commonly for releases.
+\begin{terminal}
+$ git tag --list
+$ git tag -a v1.0.0 -m "Release 1.0.0"
+$ git show v1.0.0
+$ git push origin v1.0.0
+\end{terminal}
+Tags are not pushed by an ordinary branch push unless configured. Prefer annotated tags
+for releases. Avoid moving a published tag; create a corrected version tag instead.
+\end{commandbox}
+
+\begin{commandbox}{git range-diff}
+\textbf{Meaning.} Compare two versions of a commit series rather than merely comparing
+their final file states.
+\begin{terminal}
+$ git range-diff main...feature-v1 main...feature-v2
+\end{terminal}
+This is especially useful after rebasing a patch series or revising a code review.
+\end{commandbox}
+
+\section{Remotes and collaboration}\label{sec:remote}
+
+\begin{commandbox}{git remote}
+\textbf{Meaning.} Manage short names and URLs for other repositories.
+\begin{terminal}
+$ git remote -v
+$ git remote add upstream https://example.com/original/project.git
+$ git remote show origin
+$ git remote set-url origin NEW_URL
+$ git remote remove old-name
+\end{terminal}
+Removing a remote removes its local configuration and remote-tracking refs; it does not
+delete the other repository.
+\end{commandbox}
+
+\begin{commandbox}{git fetch}
+\textbf{Meaning.} Download objects and update remote-tracking references without changing
+your current branch or normal working files.
+\begin{terminal}
+$ git fetch origin
+$ git fetch --all --prune
+$ git log HEAD..origin/main
+\end{terminal}
+\key{--prune} deletes obsolete remote-tracking refs whose remote branches disappeared;
+it does not delete your local branches. Fetch before comparing local work with a remote.
+\end{commandbox}
+
+\begin{commandbox}{git pull}
+\textbf{Meaning.} Run fetch, then integrate the selected upstream into the current branch.
+Integration is a merge by default unless options/configuration request rebase or
+fast-forward-only behavior.
+\begin{terminal}
+$ git pull
+$ git pull --rebase
+$ git pull --ff-only
+\end{terminal}
+Choose your team policy deliberately. \key{--ff-only} refuses divergent history instead
+of creating a merge. If you want to inspect first, use \key{git fetch}, review the result,
+then merge or rebase explicitly.
+\end{commandbox}
+
+\begin{commandbox}{git push}
+\textbf{Meaning.} Send reachable objects and request that a remote update references.
+\begin{terminal}
+$ git push -u origin feature/login
+$ git push
+$ git push origin --delete old-branch
+$ git push --force-with-lease
+\end{terminal}
+\key{-u} records an upstream relationship. A push can be rejected when the remote has
+work you lack. Fetch and integrate instead of reflexively forcing. If rewriting an agreed
+branch is necessary, \key{--force-with-lease} adds a check against overwriting unexpected
+remote work; it is safer than \key{--force}, not risk-free.
+\end{commandbox}
+
+\begin{tipbox}[A clear collaboration sequence]
+Before beginning, fetch and update the branch your work will use. Work on a topic branch,
+make focused commits, fetch again, integrate any new base changes, run tests, then push.
+Opening a pull/merge request happens on the hosting service or its separate CLI, not with
+core Git.
+\end{tipbox}
+
+\section{Pause, clean up, and recover}\label{sec:recover}
+
+\begin{commandbox}{git stash}
+\textbf{Meaning.} Save selected working-tree/index changes and return toward a clean
+working tree, then reapply them later.
+\begin{terminal}
+$ git stash push -u -m "WIP login validation"
+$ git stash list
+$ git stash show -p stash@{0}
+$ git stash apply stash@{0}
+$ git stash pop
+$ git stash drop stash@{0}
+\end{terminal}
+By default untracked files are not included; \key{-u} includes them. \key{apply} keeps the
+stash entry; \key{pop} applies and then drops it if successful. A stash can conflict and
+is not a substitute for durable, shared commits.
+\end{commandbox}
+
+\begin{commandbox}{git clean}
+\textbf{Meaning.} Remove untracked files from the working tree.
+\begin{terminal}
+$ git clean -nd
+$ git clean -id
+$ git clean -fd
+\end{terminal}
+\begin{warningbox}[Destructive command]
+Always preview with \key{-n} (dry run) or use \key{-i} (interactive). \key{-f} performs
+deletion; \key{-d} includes untracked directories; \key{-x} also removes ignored files.
+Ordinary Git recovery cannot restore untracked files that were never committed or stashed.
+\end{warningbox}
+\end{commandbox}
+
+\begin{commandbox}{git reset}
+\textbf{Meaning.} In its commit form, move the current branch/\key{HEAD} to another commit
+and optionally reset the index and working tree. In its path form, unstage paths (modern
+guides usually use \key{git restore --staged}).
+
+\begin{center}
+\begin{tabularx}{0.94\textwidth}{>{\ttfamily}p{0.16\textwidth}X X}
+\toprule
+Mode & Changes & Keeps working edits? \\
+\midrule
+--soft & Branch/\key{HEAD} only & Yes; index also stays staged. \\
+--mixed & Branch/\key{HEAD} and index (default) & Yes; changes become unstaged. \\
+--hard & Branch/\key{HEAD}, index, and tracked working files & No; tracked edits are overwritten. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{terminal}
+$ git reset --soft HEAD~1
+$ git reset --mixed HEAD~1
+$ git reset --hard origin/main
+\end{terminal}
+\begin{warningbox}[History-changing and potentially destructive]
+Check \key{git status}, save valuable work, and confirm the target before reset. Avoid
+resetting already-shared branch history. \key{--hard} can permanently discard uncommitted
+tracked changes; untracked files may also be deleted if they obstruct writing tracked paths.
+\end{warningbox}
+\end{commandbox}
+
+\begin{commandbox}{git reflog}
+\textbf{Meaning.} Show the local history of reference updates, including checkouts,
+commits, resets, and rebases.
+\begin{terminal}
+$ git reflog
+$ git show HEAD@{2}
+$ git branch rescue HEAD@{2}
+\end{terminal}
+Create a rescue branch when you find the desired commit. Reflogs expire and are local,
+so they are a safety net, not a backup strategy.
+\end{commandbox}
+
+\subsection{Choose the right undo operation}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}p{0.31\textwidth}p{0.30\textwidth}}
+\toprule
+Situation & Usually start with & What it does \\
+\midrule
+\endhead
+Discard unstaged edits to a tracked file & \key{git restore file} & Copies indexed content into the working tree. \\
+Unstage but keep the edit & \key{git restore --staged file} & Resets the index entry, leaving the working file. \\
+Fix the last unpushed commit & Stage fixes, then \key{git commit --amend} & Replaces the last commit. \\
+Undo a shared commit & \key{git revert commit} & Adds a new inverse commit. \\
+Move recent private commits but keep changes & \key{git reset --soft} or \key{--mixed} & Moves the branch while retaining content. \\
+Recover a lost-looking commit & \key{git reflog}, then create a branch & Finds a previous local ref position. \\
+Cancel an in-progress merge & \key{git merge --abort} & Attempts to restore the pre-merge state. \\
+Cancel an in-progress rebase & \key{git rebase --abort} & Returns to the pre-rebase state. \\
+\bottomrule
+\end{longtable}
+
+\section{Resolve a merge or rebase conflict}
+
+When Git stops for conflicts, it leaves helpful state in the repository. Do not begin by
+randomly resetting. Follow a deliberate sequence:
+
+\begin{enumerate}
+  \item Run \key{git status}; note the operation and unmerged files.
+  \item Open each file. Conflict markers commonly look like this:
+\begin{terminal}
+ <<<<<<< HEAD
+content from one side
+ =======
+content from the other side
+ >>>>>>> other-commit
+\end{terminal}
+  \item Edit the file into the correct final content and remove all marker lines.
+  \item Test the result, then run \key{git add file} for each resolved path.
+  \item Finish with the command \key{git status} recommends. Depending on the operation,
+        that is often one of the following (run only the matching command):
+\begin{terminal}
+$ git merge --continue
+$ git rebase --continue
+$ git cherry-pick --continue
+\end{terminal}
+\end{enumerate}
+
+To abandon the whole operation, use its matching \key{--abort} command. During a rebase,
+``ours'' and ``theirs'' can feel reversed because Git is replaying commits; reason from
+the actual content, not only the labels.
+
+\section{Investigation and specialized porcelain}\label{sec:special}
+
+These commands are important when their use case appears, but most are not part of every
+beginner's daily loop.
+
+\begin{commandbox}{git bisect}
+\textbf{Meaning.} Use binary search through commits to find which commit introduced a
+behavior.
+\begin{terminal}
+$ git bisect start
+$ git bisect bad
+$ git bisect good v1.0.0
+# test the checked-out commit; mark it good or bad repeatedly
+$ git bisect reset
+\end{terminal}
+\key{git bisect run test-command} can automate the test. Start with a known bad and known
+good commit; always reset when finished.
+\end{commandbox}
+
+\begin{commandbox}{git worktree}
+\textbf{Meaning.} Manage additional working trees linked to one repository, allowing
+multiple branches to be checked out in separate directories.
+\begin{terminal}
+$ git worktree list
+$ git worktree add ../project-hotfix -b hotfix main
+$ git worktree remove ../project-hotfix
+\end{terminal}
+Use Git's worktree commands to remove/manage linked worktrees so administrative records
+stay accurate. A branch normally cannot be checked out in two linked worktrees at once.
+\end{commandbox}
+
+\begin{commandbox}{git submodule}
+\textbf{Meaning.} Manage a repository recorded inside another repository at a specific
+commit.
+\begin{terminal}
+$ git clone --recurse-submodules REPOSITORY_URL
+$ git submodule update --init --recursive
+$ git submodule status
+\end{terminal}
+The parent records a submodule commit, not all of its files. Updating the submodule and
+recording that new pointer are separate steps. Use submodules only when the project has
+chosen this dependency model.
+\end{commandbox}
+
+\begin{commandbox}{git archive}
+\textbf{Meaning.} Create an archive of files from a commit or tree without the
+\key{.git} history.
+\begin{terminal}
+$ git archive --format=zip --output=release.zip v1.0.0
+\end{terminal}
+This packages tracked content from the named revision. Uncommitted and normally untracked
+files are not part of that revision.
+\end{commandbox}
+
+\begin{commandbox}{git bundle}
+\textbf{Meaning.} Package repository objects and refs into one file for offline transfer
+or backup workflows.
+\begin{terminal}
+$ git bundle create project.bundle --all
+$ git bundle verify project.bundle
+$ git clone project.bundle restored-project
+\end{terminal}
+Verify the bundle and understand which refs/ranges it includes. A bundle is not an
+automatic ongoing backup.
+\end{commandbox}
+
+\begin{commandbox}{git sparse-checkout}
+\textbf{Meaning.} Limit the working tree to a selected subset of tracked paths while the
+repository can still contain wider history.
+\begin{terminal}
+$ git sparse-checkout init --cone
+$ git sparse-checkout set src docs
+$ git sparse-checkout disable
+\end{terminal}
+Useful in very large repositories. It changes what is populated in your working tree; it
+does not create a security boundary or necessarily remove objects from local storage.
+\end{commandbox}
+
+\begin{commandbox}{git format-patch / git am}
+\textbf{Meaning.} \key{format-patch} creates email-style patch files from commits;
+\key{am} applies a mailbox of such patches while preserving author/message information.
+\begin{terminal}
+$ git format-patch main..feature/login
+$ git am 0001-Add-login-validation.patch
+$ git am --abort
+\end{terminal}
+These commands support email-based contribution workflows. Do not confuse \key{git am}
+with applying an arbitrary plain diff; inspect patches from untrusted sources.
+\end{commandbox}
+
+\begin{commandbox}{git maintenance / git gc}
+\textbf{Meaning.} Optimize repository data and perform housekeeping. \key{maintenance}
+can schedule or run several tasks; \key{gc} cleans and compacts repository storage.
+\begin{terminal}
+$ git maintenance run
+$ git gc
+\end{terminal}
+Git normally performs automatic maintenance. Aggressive/manual cleanup is rarely needed
+for a beginner; do not combine it with object-pruning commands while trying to recover
+lost work.
+\end{commandbox}
+
+\begin{commandbox}{git fsck}
+\textbf{Meaning.} Check object connectivity and validity, and report some dangling or
+unreachable objects.
+\begin{terminal}
+$ git fsck
+$ git fsck --lost-found
+\end{terminal}
+Useful for diagnosis or last-resort recovery, but a clean result is not proof that a
+project is semantically correct or fully backed up.
+\end{commandbox}
+
+\section{Important files and interfaces}
+
+\begin{description}[style=nextline,leftmargin=1.8em]
+  \item[\key{.git/}] The repository metadata/database in a normal non-bare repository.
+  Do not manually edit or delete it as routine Git usage.
+
+  \item[\key{.gitignore}] Project-local patterns for intentionally untracked files.
+  It is usually committed so teammates share the rules. A rule does not affect files
+  already tracked; use \key{git rm --cached file} if appropriate.
+
+  \item[\key{.git/info/exclude}] Ignore patterns local to one clone, useful when the rule
+  should not be committed.
+
+  \item[Global excludes file] User-wide ignore patterns configured by
+  \key{core.excludesFile}, appropriate for editor or operating-system clutter.
+
+  \item[\key{.gitattributes}] Path-based behavior such as line-ending normalization,
+  diff drivers, merge strategies, or archive export rules. It is different from
+  \key{.gitignore}.
+
+  \item[\key{.gitmodules}] Committed configuration describing submodule paths and URLs.
+
+  \item[Hooks] Programs stored in a configured hooks directory (commonly
+  \key{.git/hooks} in a local repository). Client-side hooks are not automatically
+  installed just because a hook file exists in someone else's clone.
+\end{description}
+
+Never commit passwords, access tokens, private keys, or production secrets. Adding a
+secret to \key{.gitignore} after committing it does not erase it from history. Revoke or
+rotate an exposed credential first, then follow an approved history-cleaning process.
+
+\section{Safety rules worth memorizing}
+
+\begin{enumerate}
+  \item Read \key{git status} and the exact command before an undo or force operation.
+  \item Review both \key{git diff} and \key{git diff --staged} before committing.
+  \item Commit small, coherent, tested changes with meaningful messages.
+  \item Prefer \key{git revert} for undoing commits already shared with others.
+  \item Preview deletion with \key{git clean -n}; treat \key{reset --hard} as destructive.
+  \item Prefer \key{--force-with-lease} over \key{--force} when an agreed rewrite truly
+        requires a force push.
+  \item Fetch before judging what exists on the remote. A remote-tracking ref such as
+        \key{origin/main} records the last state Git learned, not a live server view.
+  \item Do not paste commands that mention \key{reset}, \key{clean}, force, or history
+        rewriting until you understand their target and effect.
+  \item Git history is not a complete backup: untracked files, ignored files, reflogs,
+        worktree-only edits, and some repository configuration may not be pushed.
+\end{enumerate}
+
+\section{Task-to-command quick reference}
+
+\begin{longtable}{p{0.38\textwidth}p{0.54\textwidth}}
+\toprule
+I want to... & Start with... \\
+\midrule
+\endhead
+See what is happening & \key{git status} \\
+See my unstaged line changes & \key{git diff} \\
+See what will be committed & \key{git diff --staged} \\
+Start tracking/stage a file & \key{git add file} \\
+Stage selected hunks & \key{git add -p} \\
+Record staged changes & \key{git commit} \\
+See a compact history graph & \key{git log --oneline --graph --decorate --all} \\
+Create and enter a branch & \key{git switch -c branch-name} \\
+Return to the previous branch & \key{git switch -} \\
+Bring another branch into this one & \key{git merge other-branch} \\
+Update my view of every remote & \key{git fetch --all --prune} \\
+Publish a new branch & \key{git push -u origin branch-name} \\
+Temporarily set aside edits & \key{git stash push -u -m "description"} \\
+Unstage a file but keep edits & \key{git restore --staged file} \\
+Discard unstaged tracked edits & \key{git restore file} \\
+Safely undo a published commit & \key{git revert commit} \\
+Find a lost-looking local commit & \key{git reflog} \\
+Preview untracked-file deletion & \key{git clean -nd} \\
+Find which commit changed each line & \key{git blame file} \\
+Find the commit that introduced a bug & \key{git bisect} \\
+Get authoritative command help & \key{git help command} \\
+\bottomrule
+\end{longtable}
+
+\section{Command families from Git's built-in help}
+
+The following map connects this guide to the categories shown by \key{git --help} and
+\key{git help -a}. Bold commands have their own entry above.
+
+\begin{description}[style=multiline,leftmargin=0.28\textwidth,labelwidth=0.25\textwidth]
+  \item[Start a working area] \textbf{clone}, \textbf{init}.
+  \item[Work on changes] \textbf{add}, \textbf{mv}, \textbf{restore}, \textbf{rm},
+        \textbf{status}, \textbf{diff}.
+  \item[Examine history/state] \textbf{bisect}, \textbf{blame}, \textbf{grep},
+        \textbf{log}, \textbf{show}, \textbf{shortlog}, \textbf{describe}.
+  \item[Grow/tweak history] \textbf{branch}, \textbf{commit}, \textbf{merge},
+        \textbf{rebase}, \textbf{reset}, \textbf{revert}, \textbf{switch},
+        \textbf{checkout}, \textbf{cherry-pick}, \textbf{tag}, \textbf{range-diff}.
+  \item[Collaborate] \textbf{fetch}, \textbf{pull}, \textbf{push}, \textbf{remote},
+        \textbf{format-patch}, \textbf{am}, request-pull, send-email.
+  \item[Set aside/manage trees] \textbf{stash}, \textbf{clean}, \textbf{worktree},
+        \textbf{sparse-checkout}, \textbf{submodule}.
+  \item[Package/maintain] \textbf{archive}, \textbf{bundle}, \textbf{maintenance},
+        \textbf{gc}, \textbf{fsck}.
+  \item[Advanced inspection] difftool, mergetool, show-branch, verify-commit,
+        verify-tag, reflog (\textbf{covered above}), and low-level interrogators.
+  \item[Plumbing/internal] Commands such as cat-file, hash-object, ls-files, ls-tree,
+        rev-parse, update-index, and update-ref support scripts and Git's internals. Read
+        their manuals before use; they are not required for the beginner workflow.
+\end{description}
+
+Some installed commands are optional external tools, integrations, or migration helpers
+(for example graphical clients, Git LFS, Perforce/Subversion bridges, or email tools).
+They are not assumed to exist in every Git installation.
+
+\section{Authoritative sources and next learning steps}
+
+This guide was developed against the locally installed \textbf{Git 2.43.0} help output:
+
+\begin{terminal}
+$ git --help
+$ git help -a
+$ git help -g
+$ git COMMAND -h
+\end{terminal}
+
+For deeper or version-current detail, use these official Git Project resources:
+
+\begin{itemize}
+  \item Git reference manuals: \url{https://git-scm.com/docs}
+  \item Official Git glossary: \url{https://git-scm.com/docs/gitglossary}
+  \item Git tutorial: \url{https://git-scm.com/docs/gittutorial}
+  \item Everyday Git: \url{https://git-scm.com/docs/giteveryday}
+  \item Pro Git book: \url{https://git-scm.com/book/en/v2}
+\end{itemize}
+
+The best next exercise is a disposable practice repository: initialize it, create a few
+files and commits, make two branches, merge them, inspect the graph, then deliberately
+practice restore, revert, and reflog recovery. Experiment there before using destructive
+options in valuable work.
+
+\vfill
+\begin{center}
+\textcolor{Muted}{\small Built as a learning reference; exact behavior is defined by your installed Git manual.}
+\end{center}
+
+\end{document}

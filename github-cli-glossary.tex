@@ -1,0 +1,1195 @@
+\documentclass[11pt]{article}
+
+% Keep generated PDFs free of machine-specific build timestamps and trailer identifiers.
+\ifdefined\pdfinfoomitdate
+  \pdfinfoomitdate=1
+  \pdftrailerid{}
+  \pdfsuppressptexinfo=15
+\fi
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=0.78in,headheight=15pt]{geometry}
+\usepackage{xcolor}
+\usepackage{microtype}
+% CLI options need literal double hyphens, not typographic dash ligatures.
+\DisableLigatures{encoding=T1,family=lmtt}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+\definecolor{GitHubDark}{HTML}{24292F}
+\definecolor{GitHubBlue}{HTML}{0969DA}
+\definecolor{GitHubPurple}{HTML}{8250DF}
+\definecolor{Ink}{HTML}{20252B}
+\definecolor{Muted}{HTML}{57606A}
+\definecolor{PaleBlue}{HTML}{DDF4FF}
+\definecolor{PaleGreen}{HTML}{DAFBE1}
+\definecolor{PaleYellow}{HTML}{FFF8C5}
+\definecolor{PaleRed}{HTML}{FFEBE9}
+\definecolor{CodeBg}{HTML}{F6F8FA}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=GitHubBlue,
+  urlcolor=GitHubPurple,
+  pdftitle={GitHub CLI Terms and Command Glossary},
+  pdfauthor={Beginner Reference Guide}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textcolor{Muted}{GitHub CLI Terms and Command Glossary}}
+\rhead{\textcolor{Muted}{Beginner Reference}}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\titleformat{\section}{\Large\bfseries\color{GitHubDark}}{\thesection}{0.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{GitHubDark}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{GitHubDark}}{}{0pt}{}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=1.6em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setcounter{tocdepth}{1}
+
+\lstdefinestyle{terminalstyle}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{black!12},
+  framerule=0.4pt,
+  xleftmargin=5pt,
+  xrightmargin=5pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  showstringspaces=false,
+  upquote=true,
+  literate={~}{{\textasciitilde}}1
+}
+\lstnewenvironment{terminal}{\lstset{style=terminalstyle}}{}
+
+\newcommand{\term}[1]{\textbf{\textcolor{GitHubDark}{#1}}}
+\newcommand{\key}[1]{\texttt{\detokenize{#1}}}
+
+\newtcolorbox{commandbox}[1]{
+  breakable,
+  colback=white,
+  colframe=GitHubBlue!60,
+  colbacktitle=GitHubDark,
+  coltitle=white,
+  fonttitle=\bfseries\ttfamily,
+  title={#1},
+  arc=2pt,
+  boxrule=0.7pt,
+  left=7pt,right=7pt,top=5pt,bottom=5pt,
+  before skip=8pt,after skip=7pt
+}
+\newtcolorbox{tipbox}[1][Beginner tip]{
+  breakable,colback=PaleGreen,colframe=green!45!black,
+  title={#1},fonttitle=\bfseries,coltitle=black,arc=2pt,boxrule=0.6pt
+}
+\newtcolorbox{warningbox}[1][Use care]{
+  breakable,colback=PaleRed,colframe=red!65!black,
+  title={#1},fonttitle=\bfseries,coltitle=black,arc=2pt,boxrule=0.7pt
+}
+\newtcolorbox{notebox}[1][Remember]{
+  breakable,colback=PaleBlue,colframe=GitHubBlue!65,
+  title={#1},fonttitle=\bfseries,coltitle=black,arc=2pt,boxrule=0.6pt
+}
+\newtcolorbox{previewbox}[1][Preview feature]{
+  breakable,colback=PaleYellow,colframe=orange!70!black,
+  title={#1},fonttitle=\bfseries,coltitle=black,arc=2pt,boxrule=0.6pt
+}
+
+\newenvironment{subcommands}{%
+  \small
+  \begin{longtable}{>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}}
+  \toprule
+  \textbf{Command} & \textbf{Definition} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Command (continued)} & \textbf{Definition} \\
+  \midrule
+  \endhead
+}{%
+  \bottomrule
+  \end{longtable}
+  \normalsize
+}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+
+\begin{titlepage}
+  \pagecolor{GitHubDark}
+  \color{white}
+  \vspace*{0.12\textheight}
+  {\Huge\bfseries GitHub CLI Terms and\\[0.15cm]Command Glossary\par}
+  \vspace{0.45cm}
+  {\LARGE A beginner-friendly guide to \texttt{gh}\par}
+  \vspace{1.2cm}
+  {\large Understand GitHub vocabulary, find the right command, and know what will change before you run it.\par}
+  \vfill
+  \begin{tcolorbox}[colback=white!8!GitHubDark,colframe=white!40!GitHubDark,coltext=white,arc=3pt]
+    Based on the built-in help for GitHub CLI 2.90.0: \key{gh --help},
+    \key{gh help reference}, command-specific help, and the environment, exit-code,
+    formatting, and accessibility help topics. Preview commands are identified explicitly.
+  \end{tcolorbox}
+  \vspace{0.6cm}
+  {\large 3 August 2026\par}
+\end{titlepage}
+\nopagecolor
+\color{Ink}
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{How to use this guide}
+
+This document is both a glossary and a map of the GitHub CLI. Read Sections~\ref{sec:mental}
+through~\ref{sec:setup} first if command-line tools are new to you. Look up unfamiliar
+GitHub language in Section~\ref{sec:glossary}. The remaining sections define every
+top-level command and every subcommand listed by the installed \key{gh help reference}.
+
+Each dark command box introduces one of the 33 top-level commands. Tables beneath command
+groups define all of their available subcommands. Examples are deliberately selective:
+they teach common workflows without asking you to memorize 220 command forms.
+
+Examples show a terminal prompt as \texttt{\$}. Do not type the dollar sign. Replace sample
+values such as \key{OWNER/REPO}, \key{123}, and \key{v1.0.0} with values from your work.
+
+\begin{tipbox}
+Run \key{gh help} for the main command list, \key{gh help reference} for the complete
+reference, or \key{gh command subcommand --help} for exact flags and examples. Built-in
+help matches the version installed on your computer.
+\end{tipbox}
+
+\subsection{Scope and version}
+
+This guide covers the command tree exposed by \textbf{GitHub CLI 2.90.0}. Extensions can
+add commands unique to a computer, and preview features can change without notice. The
+guide therefore distinguishes built-in stable commands, aliases, extensions, and preview
+commands rather than pretending all commands have the same status.
+
+\section{The mental model: Git, GitHub, and gh}\label{sec:mental}
+
+Three related tools are easy to mix up:
+
+\begin{center}
+\begin{tabularx}{0.96\textwidth}{>{\raggedright\arraybackslash\bfseries}p{0.17\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+Tool & What it is & Typical work \\
+\midrule
+Git & A distributed version control system, usually invoked as \key{git}. &
+Commit locally, inspect history, create branches, fetch, merge, and push. \\
+GitHub & A hosting and collaboration service built around Git repositories. &
+Issues, pull requests, reviews, Actions, Projects, releases, and access control. \\
+GitHub CLI & The \key{gh} command-line client for GitHub. It calls GitHub APIs and sometimes invokes Git. &
+Create or review pull requests, manage issues, run workflows, query GitHub, and open pages. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{notebox}
+\key{git commit} records a snapshot in your local Git repository. \key{gh pr create}
+creates a pull request on GitHub from already-pushed branch commits. They solve different
+parts of the workflow.
+\end{notebox}
+
+\subsection{How gh chooses a repository}
+
+Many commands need a repository. GitHub CLI usually infers it from the current directory's
+Git remotes. You can select another repository explicitly with
+\key{-R OWNER/REPO} or \key{--repo OWNER/REPO}. The environment variable \key{GH_REPO}
+can provide a default in scripts.
+
+\begin{terminal}
+$ gh repo view
+$ gh issue list -R cli/cli
+$ GH_REPO=cli/cli gh pr list
+\end{terminal}
+
+Being inside a local repository does not make GitHub state local. A command such as
+\key{gh issue close} changes data on GitHub immediately if your account has permission.
+
+\section{Reading gh syntax and output}
+
+The general form is \key{gh command subcommand [flags] [arguments]}.
+
+\begin{center}
+\begin{tabularx}{0.96\textwidth}{p{0.27\textwidth}>{\raggedright\arraybackslash}X}
+\toprule
+Notation & Meaning \\
+\midrule
+\key{<value>} & Required placeholder. Replace the angle brackets and word. \\
+\key{[value]} & Optional item. Do not type the square brackets. \\
+\key{value...} & The value can be repeated. \\
+\key{{a | b}} & Choose one of the alternatives. \\
+\key{-R} / \key{--repo} & Short and long spellings of a flag. \\
+\key{--} & Stop parsing flags; following text belongs to a nested tool or positional arguments. \\
+\key{-} & Often means read from standard input, depending on the command. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Flag meanings are command-specific. Always read that command's help before assuming a
+short flag means what it meant elsewhere.
+
+\subsection{Interactive versus non-interactive use}
+
+Many commands ask questions when required information is missing. This is friendly at a
+terminal but unsuitable for unattended scripts. Scripts should provide explicit flags,
+check exit codes, and avoid depending on human-formatted output.
+
+\subsection{JSON, jq, and templates}
+
+Commands that support \key{--json} can emit structured data. Supply comma-separated field
+names; running the flag without fields often prints the available field names. Then use
+\key{--jq} for a jq expression or \key{--template} for a Go template.
+
+\begin{terminal}
+$ gh pr list --json number,title,author
+$ gh issue list --json number,title --jq '.[].title'
+\end{terminal}
+
+GitHub CLI includes jq-query support for \key{--jq}; a separate \key{jq} executable is not
+required for that flag. Human-readable default output can change, so structured output is
+normally safer for scripts.
+
+\subsection{Exit codes}
+
+The general codes documented by \key{gh help exit-codes} are: 0 for success, 1 for failure,
+2 when a running command is cancelled, and 4 when authentication is required. A particular
+command may document additional codes. In shell scripts, test the exit code rather than
+guessing success from printed text.
+
+\section{First setup and a safe first workflow}\label{sec:setup}
+
+\subsection{Authenticate}
+
+\begin{terminal}
+$ gh auth login
+$ gh auth status
+\end{terminal}
+
+\key{gh auth login} asks for the GitHub host, Git transport, and authentication method.
+Follow your organization policy. Do not paste access tokens into chat, screenshots, shell
+history, issue bodies, or source files.
+
+\subsection{Confirm context before changing anything}
+
+\begin{terminal}
+$ gh auth status
+$ gh repo view
+$ gh status
+\end{terminal}
+
+These read-only commands confirm the active account, current repository, and relevant work.
+For a command that supports it, add \key{-R OWNER/REPO} when repository inference might be
+ambiguous.
+
+\subsection{A beginner pull-request workflow}
+
+\begin{terminal}
+$ git switch -c docs/quick-start
+# edit, test, commit, and push the branch with Git
+$ gh pr create --fill
+$ gh pr view --web
+$ gh pr checks --watch
+\end{terminal}
+
+Creating a pull request does not automatically merge it. Repository rules and reviewers
+may require approvals or passing checks.
+
+\section{Glossary of GitHub CLI terms}\label{sec:glossary}
+
+\subsection*{Accounts, access, and command-line basics}
+
+\term{Account.} A user identity on a GitHub host. GitHub CLI can store authentication for
+multiple accounts and switch which one is active.
+
+\term{Authentication.} Proving which account is making a request. \key{gh auth login}
+stores credentials using the available secure credential mechanism when possible.
+
+\term{Authorization / permission.} What an authenticated account is allowed to do.
+Successful login does not grant write or administrator access to every repository.
+
+\term{Token.} A secret credential used for API authentication. Treat it like a password.
+Fine-grained and classic personal access tokens have different permission models.
+
+\term{Scope.} A named permission category on some tokens, such as \key{project}. A command
+may fail until the token has the required scope or repository permission.
+
+\term{Host.} The GitHub service targeted by a command, such as \key{github.com} or a
+GitHub Enterprise Server hostname.
+
+\term{CLI.} Command-line interface: a program controlled by text commands in a terminal.
+
+\term{Shell.} The program that parses a command line, expands variables, and launches
+commands, such as Bash, Zsh, Fish, or PowerShell. Quoting rules vary by shell.
+
+\term{Argument.} A value supplied to a command, such as pull request number 123 or
+repository \key{cli/cli}.
+
+\term{Flag / option.} A modifier beginning with \key{-} or \key{--}, such as
+\key{--web} or \key{--repo OWNER/REPO}.
+
+\term{Standard input (stdin).} Data sent into a command, often through a pipe or redirected
+file. A lone \key{-} commonly represents stdin when a command documents it.
+
+\term{Standard output / error.} Two output channels. Normal results go to stdout;
+diagnostics commonly go to stderr. Scripts can redirect them separately.
+
+\term{Exit code.} A small number returned when a command ends. Zero normally means success;
+nonzero means cancellation, authentication need, or another failure.
+
+\term{Interactive prompt.} A question that waits for human input. Convenient for learning,
+but scripts should normally supply explicit values.
+
+\term{Pager.} A program such as \key{less} used to view long output one screen at a time.
+Press \key{q} to leave common pagers.
+
+\term{Environment variable.} A named value inherited by a process. Examples include
+\key{GH_REPO}, \key{GH_HOST}, \key{GH_EDITOR}, and \key{NO_COLOR}.
+
+\subsection*{Repositories and collaboration}
+
+\term{Repository.} A project plus its Git history and GitHub features. The shorthand
+\key{OWNER/REPO} identifies it without a full URL.
+
+\term{Owner.} The user or organization whose namespace contains a repository.
+
+\term{Organization.} A GitHub account that groups people, repositories, teams, policies,
+and billing rather than representing one person.
+
+\term{Fork.} A GitHub-hosted copy of a repository under another owner, connected to an
+upstream network for contribution and synchronization.
+
+\term{Issue.} A GitHub work item used for bugs, ideas, tasks, or discussion. Closing an
+issue does not delete it.
+
+\term{Pull request (PR).} A proposal to merge commits from a head branch into a base branch,
+with discussion, review, and checks.
+
+\term{Head branch / base branch.} The head contains proposed changes; the base is the branch
+they would enter. In a typical PR, \key{feature} is the head and \key{main} is the base.
+
+\term{Draft pull request.} A PR explicitly marked not ready for formal review or merge.
+
+\term{Review.} Feedback on a PR: a comment, approval, or request for changes.
+
+\term{Check.} A reported test or policy result attached to a commit or pull request.
+
+\term{Merge method.} The strategy used to integrate a PR, commonly merge commit, squash,
+or rebase. Repository policy determines what is allowed.
+
+\term{Label.} Repository metadata used to categorize issues and pull requests.
+
+\term{Milestone.} A grouping of issues and pull requests toward a target date or outcome.
+
+\term{Assignee.} A person designated to work on an issue or pull request.
+
+\term{Release.} A GitHub record built around a Git tag, with notes and optional downloadable
+assets. It is distinct from merely pushing a tag.
+
+\term{Gist.} A lightweight Git repository for sharing one or more files or snippets.
+
+\term{Project.} A GitHub planning board containing items and configurable fields. The
+current Projects product is different from classic project boards.
+
+\term{Ruleset.} A collection of rules applying to repositories, branches, or tags, such as
+required reviews or restrictions.
+
+\subsection*{Automation, APIs, and extensibility}
+
+\term{GitHub Actions.} GitHub's workflow automation service.
+
+\term{Workflow.} A YAML-defined automated process, normally stored under
+\key{.github/workflows}. It contains one or more jobs and is triggered by events.
+
+\term{Workflow run.} One execution of a workflow. It has an ID, status, jobs, logs, and
+possibly artifacts.
+
+\term{Artifact.} Files retained from a workflow run, such as test reports or build outputs.
+
+\term{Actions cache.} Reusable data saved to speed later workflow runs. It is an optimization,
+not a permanent artifact store.
+
+\term{Secret.} Encrypted configuration intended for sensitive values. GitHub limits how
+secrets are displayed, but workflows and permissions must still be designed carefully.
+
+\term{Variable.} Non-secret configuration stored at repository, environment, or organization
+scope. Do not put passwords or tokens in variables.
+
+\term{Environment.} A GitHub Actions deployment target with its own protection rules,
+secrets, and variables; also, in shell terminology, the variables available to a process.
+
+\term{Codespace.} A cloud-hosted development environment associated with a repository.
+It can consume billable compute and storage depending on account policy.
+
+\term{REST API.} An HTTP API organized into resource endpoints, used by \key{gh api}.
+
+\term{GraphQL API.} A query API where the request specifies the fields and relationships it
+needs; \key{gh api graphql} sends GraphQL operations.
+
+\term{Endpoint.} An API path such as \key{repos/{owner}/{repo}/issues}.
+
+\term{Pagination.} Retrieving a large result set through multiple API requests/pages.
+\key{gh api --paginate} can request subsequent pages.
+
+\term{JSON.} A structured data format used by APIs and \key{--json} output.
+
+\term{jq expression.} A compact query for selecting or reshaping JSON, accepted by
+\key{--jq} on supported commands.
+
+\term{Go template.} A text-formatting template accepted by \key{--template} on supported
+commands.
+
+\term{Alias.} A user-defined shortcut expanded by GitHub CLI. The built-in \key{gh co} is
+also an alias for \key{gh pr checkout}.
+
+\term{Extension.} An additional executable command distributed through a repository. It
+runs code on your computer and should be reviewed before installation.
+
+\term{Preview feature.} Functionality marked unstable and subject to change without notice.
+Avoid relying on it as a permanent scripted interface without version controls.
+
+\term{Attestation.} Signed provenance evidence connecting an artifact to a build or source.
+Verification checks claims and trust roots; it is not the same as scanning for malware.
+
+\term{SSH key.} A public/private key pair often used for Git transport. Upload only the
+public key; protect the private key.
+
+\term{GPG key.} A cryptographic key identity GitHub can use when displaying verified
+signatures. Registration alone does not sign future commits.
+
+\section{Accounts, repositories, issues, and pull requests}\label{sec:corecommands}
+
+\begin{commandbox}{gh auth}
+Authenticate GitHub CLI and Git with GitHub, inspect stored accounts, or switch the active
+account. Start with \key{gh auth login}; diagnose with \key{gh auth status}.
+\begin{terminal}
+$ gh auth login
+$ gh auth status
+$ gh auth switch
+\end{terminal}
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh auth login} & Log in to a GitHub account and store authentication. \\
+\key{gh auth logout} & Remove locally stored authentication for an account; this does not necessarily revoke the credential at its issuer. \\
+\key{gh auth refresh} & Refresh credentials or request additional token scopes. \\
+\key{gh auth setup-git} & Configure Git to use GitHub CLI as a credential helper for authenticated hosts. \\
+\key{gh auth status} & Display active account and authentication state for known GitHub hosts. \\
+\key{gh auth switch} & Change the active account for a host when multiple accounts are stored. \\
+\key{gh auth token} & Print the token used for a host/account. Treat its output as a secret. \\
+\end{subcommands}
+
+\begin{warningbox}[Credential safety]
+Avoid \key{gh auth token} on shared screens, in logs, or in shell substitutions that may be
+recorded. Prefer GitHub CLI's stored authentication instead of copying a token between tools.
+\end{warningbox}
+
+\begin{commandbox}{gh repo}
+Work with GitHub repositories: create, clone, fork, inspect, configure, synchronize, archive,
+or delete them. \key{gh repo view} and \key{gh repo list} are good read-only starting points.
+\begin{terminal}
+$ gh repo view
+$ gh repo clone cli/cli
+$ gh repo list OWNER
+\end{terminal}
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh repo archive} & Make a repository read-only/archived on GitHub. \\
+\key{gh repo autolink} & Manage the repository's autolink-reference rules. \\
+\key{gh repo autolink create} & Create a rule that turns matching external identifiers into links. \\
+\key{gh repo autolink delete} & Delete one autolink-reference rule by ID. \\
+\key{gh repo autolink list} & List configured autolink-reference rules. \\
+\key{gh repo autolink view} & View one autolink-reference rule by ID. \\
+\key{gh repo clone} & Clone a GitHub repository to the local computer, passing optional flags to Git after \key{--}. \\
+\key{gh repo create} & Create a GitHub repository, interactively or from explicit flags/local source. \\
+\key{gh repo delete} & Permanently delete a repository when authorized. \\
+\key{gh repo deploy-key} & Manage repository-specific SSH deploy keys. \\
+\key{gh repo deploy-key add} & Add a deploy public key to a repository. \\
+\key{gh repo deploy-key delete} & Delete a deploy key by ID. \\
+\key{gh repo deploy-key list} & List a repository's deploy keys. \\
+\key{gh repo edit} & Change repository settings such as description, visibility, features, or defaults. \\
+\key{gh repo fork} & Create a fork and optionally clone or configure it locally. \\
+\key{gh repo gitignore} & Explore GitHub's available \key{.gitignore} templates. \\
+\key{gh repo gitignore list} & List available \key{.gitignore} template names. \\
+\key{gh repo gitignore view} & Print a named \key{.gitignore} template. \\
+\key{gh repo license} & Explore license templates known to GitHub. \\
+\key{gh repo license list} & List license templates. \\
+\key{gh repo license view} & View a license by key or SPDX identifier. This is information, not legal advice. \\
+\key{gh repo list} & List repositories owned by a user or organization, with filters. \\
+\key{gh repo rename} & Rename a GitHub repository. Local remotes may need checking afterward. \\
+\key{gh repo set-default} & Choose the default GitHub repository for commands in the current directory. \\
+\key{gh repo sync} & Synchronize a destination repository branch from a source repository. \\
+\key{gh repo unarchive} & Restore an archived repository to an active state when permitted. \\
+\key{gh repo view} & Display repository information or open the repository in a browser. \\
+\end{subcommands}
+
+\begin{warningbox}[Repository-wide changes]
+\key{delete}, \key{archive}, \key{rename}, \key{edit}, and \key{sync} can affect every
+collaborator. Confirm the authenticated account and explicit \key{OWNER/REPO} before running
+them. Repository deletion can be irreversible.
+\end{warningbox}
+
+\begin{commandbox}{gh issue}
+Create, find, view, and manage GitHub issues in a repository. An issue number is scoped to
+its repository, so use \key{-R} or a full URL when context is unclear.
+\begin{terminal}
+$ gh issue list --label bug
+$ gh issue view 123 --comments
+$ gh issue create
+\end{terminal}
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh issue close} & Close an issue without deleting its history. \\
+\key{gh issue comment} & Add a comment to an issue. \\
+\key{gh issue create} & Create a new issue from prompts, flags, or supplied title/body. \\
+\key{gh issue delete} & Permanently delete an issue when authorized. \\
+\key{gh issue develop} & Create or manage a branch linked to an issue. \\
+\key{gh issue edit} & Edit one or more issues, including metadata such as labels or assignees. \\
+\key{gh issue list} & List and filter issues in a repository. \\
+\key{gh issue lock} & Restrict further conversation on an issue. \\
+\key{gh issue pin} & Pin an issue in the repository's issue view. \\
+\key{gh issue reopen} & Reopen a closed issue. \\
+\key{gh issue status} & Summarize issues relevant to the authenticated user in the repository. \\
+\key{gh issue transfer} & Move an issue to another repository where transfer is allowed. \\
+\key{gh issue unlock} & Remove a conversation lock. \\
+\key{gh issue unpin} & Remove an issue from the pinned set. \\
+\key{gh issue view} & Display an issue, optionally including comments or opening it on the web. \\
+\end{subcommands}
+
+\begin{commandbox}{gh pr}
+Work with pull requests: create them, inspect changes and checks, review, update, merge, close,
+or revert. A PR can often be identified by number, URL, or head branch.
+\begin{terminal}
+$ gh pr status
+$ gh pr view 123
+$ gh pr diff 123
+$ gh pr checks 123 --watch
+\end{terminal}
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh pr checkout} & Fetch and check out a pull request branch with Git. \\
+\key{gh pr checks} & Show CI/check status for a pull request; it can optionally watch for completion. \\
+\key{gh pr close} & Close a pull request without merging it. \\
+\key{gh pr comment} & Add a comment to a pull request conversation. \\
+\key{gh pr create} & Open a new pull request from a branch, prompts, or flags. \\
+\key{gh pr diff} & Display the changes proposed by a pull request. \\
+\key{gh pr edit} & Change PR title, body, base, reviewers, labels, assignees, or other metadata. \\
+\key{gh pr list} & List and filter pull requests. \\
+\key{gh pr lock} & Restrict further conversation on a pull request. \\
+\key{gh pr merge} & Merge a pull request using an allowed method, or configure merge-when-ready behavior. \\
+\key{gh pr ready} & Mark a draft pull request ready for review (or convert it back to draft with the documented flag). \\
+\key{gh pr reopen} & Reopen a closed, unmerged pull request. \\
+\key{gh pr revert} & Create a new pull request that reverts the changes of a merged pull request. \\
+\key{gh pr review} & Submit a comment, approval, or request-for-changes review. \\
+\key{gh pr status} & Summarize pull requests relevant to the user in the repository. \\
+\key{gh pr unlock} & Remove a conversation lock. \\
+\key{gh pr update-branch} & Bring the base branch into the pull request branch using GitHub's update mechanism. \\
+\key{gh pr view} & Display a pull request or open it in a browser. \\
+\end{subcommands}
+
+\begin{warningbox}[Review before merging]
+\key{gh pr merge} changes the shared repository. Read the PR diff, checks, reviews, base
+branch, and repository policy first. A successful command is not proof that the change is
+correct.
+\end{warningbox}
+
+\begin{commandbox}{gh browse}
+Open the current repository, an issue/PR number, file path, commit, Actions page, settings,
+or another supported destination in a web browser. Use \key{--no-browser} to print the URL.
+\begin{terminal}
+$ gh browse
+$ gh browse 123
+$ gh browse README.md:20
+$ gh browse --no-browser
+\end{terminal}
+\end{commandbox}
+
+\begin{commandbox}{gh gist}
+Create and manage GitHub gists. A gist is addressed by ID or URL and may contain multiple
+files. Secret gists are unlisted, not access-controlled secrets.
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh gist clone} & Clone a gist locally as a Git repository. \\
+\key{gh gist create} & Create a gist from files, patterns, or standard input. \\
+\key{gh gist delete} & Permanently delete a gist. \\
+\key{gh gist edit} & Edit one file in a gist. \\
+\key{gh gist list} & List the authenticated user's gists. \\
+\key{gh gist rename} & Rename a file within a gist. \\
+\key{gh gist view} & Display gist content or open it in a browser. \\
+\end{subcommands}
+
+\begin{commandbox}{gh org}
+Work with GitHub organizations. In version 2.90.0 its built-in subcommand lists organizations
+for the authenticated user.
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh org list} & List organizations to which the authenticated user belongs, subject to visibility. \\
+\end{subcommands}
+
+\begin{commandbox}{gh status}
+Show work relevant to the authenticated user across subscribed repositories: assigned issues
+and PRs, review requests, mentions, and repository activity. Use \key{--org} to limit the
+report or \key{--exclude} to omit repositories.
+\end{commandbox}
+
+\section{Projects, releases, labels, and rules}
+
+\begin{commandbox}{gh project}
+Manage GitHub Projects, their fields, and their items. Most forms require an owner and project
+number; the authentication token needs the \key{project} scope documented by the command.
+\begin{terminal}
+$ gh project list --owner OWNER
+$ gh project view 1 --owner OWNER --web
+$ gh project item-list 1 --owner OWNER
+\end{terminal}
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh project close} & Close a project without deleting it. \\
+\key{gh project copy} & Copy a project, optionally to another owner. \\
+\key{gh project create} & Create a new project for a user or organization. \\
+\key{gh project delete} & Permanently delete a project. \\
+\key{gh project edit} & Change project metadata or settings. \\
+\key{gh project field-create} & Add a custom field to a project. \\
+\key{gh project field-delete} & Delete a project field by its ID. \\
+\key{gh project field-list} & List a project's fields and IDs. \\
+\key{gh project item-add} & Add an existing issue or pull request to a project. \\
+\key{gh project item-archive} & Archive a project item. \\
+\key{gh project item-create} & Create a draft issue item directly in a project. \\
+\key{gh project item-delete} & Remove/delete an item from a project by ID. \\
+\key{gh project item-edit} & Edit a project item or one of its field values; IDs are normally required. \\
+\key{gh project item-list} & List the items in a project. \\
+\key{gh project link} & Link a project to a repository or team. \\
+\key{gh project list} & List projects owned by a user or organization. \\
+\key{gh project mark-template} & Mark or unmark a project as a template, according to flags. \\
+\key{gh project unlink} & Remove a project link from a repository or team. \\
+\key{gh project view} & Display a project or open it in a browser. \\
+\end{subcommands}
+
+\begin{commandbox}{gh release}
+Create and manage GitHub releases and their downloadable assets. A release normally points to
+a Git tag. Review the tag and files before publishing.
+\begin{terminal}
+$ gh release list
+$ gh release view v1.0.0
+$ gh release download v1.0.0
+\end{terminal}
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh release create} & Create a release, optionally creating/selecting a tag and uploading assets. \\
+\key{gh release delete} & Delete a GitHub release; tag deletion is a separate choice/flag. \\
+\key{gh release delete-asset} & Delete one named asset from a release. \\
+\key{gh release download} & Download assets from a release. \\
+\key{gh release edit} & Change release title, notes, tag target, draft/prerelease state, or related metadata. \\
+\key{gh release list} & List releases with optional filters and limits. \\
+\key{gh release upload} & Upload additional files as release assets. \\
+\key{gh release verify} & Verify attestations for assets associated with a release. \\
+\key{gh release verify-asset} & Verify that a local asset originated from the specified release. \\
+\key{gh release view} & Display release information and assets or open it on the web. \\
+\end{subcommands}
+
+\begin{commandbox}{gh label}
+Create and manage issue/PR labels in a repository, or copy labels from a source repository.
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh label clone} & Copy labels from another repository to the target repository. \\
+\key{gh label create} & Create a label with a name, description, and color. \\
+\key{gh label delete} & Delete a label from a repository. \\
+\key{gh label edit} & Rename or change a label's description/color. \\
+\key{gh label list} & List repository labels. \\
+\end{subcommands}
+
+\begin{commandbox}{gh ruleset}
+Inspect repository or organization rulesets and see which rules apply to a branch. The built-in
+2.90.0 group is read-oriented; it does not create or edit rulesets.
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh ruleset check} & Show rules that would apply to a named branch. \\
+\key{gh ruleset list} & List rulesets for a repository or organization. \\
+\key{gh ruleset view} & View a ruleset by ID or select one interactively. \\
+\end{subcommands}
+
+\section{GitHub Actions, secrets, and variables}
+
+\begin{commandbox}{gh workflow}
+List, view, enable, disable, or manually dispatch GitHub Actions workflows. Manual execution
+requires a workflow configured with the \key{workflow_dispatch} trigger.
+\begin{terminal}
+$ gh workflow list
+$ gh workflow view build.yml
+$ gh workflow run build.yml
+\end{terminal}
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh workflow disable} & Disable a workflow so it no longer runs from its triggers. \\
+\key{gh workflow enable} & Re-enable a disabled workflow. \\
+\key{gh workflow list} & List workflows in a repository. \\
+\key{gh workflow run} & Create a \key{workflow_dispatch} event, with optional inputs/ref. \\
+\key{gh workflow view} & Show a workflow summary, YAML, runs, or web page according to flags. \\
+\end{subcommands}
+
+\begin{commandbox}{gh run}
+Inspect and manage individual GitHub Actions workflow runs and their artifacts.
+\begin{terminal}
+$ gh run list --limit 10
+$ gh run view RUN_ID --log-failed
+$ gh run watch RUN_ID
+\end{terminal}
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh run cancel} & Request cancellation of an in-progress workflow run. \\
+\key{gh run delete} & Delete a workflow run and its associated logs/artifacts when permitted. \\
+\key{gh run download} & Download artifacts produced by a workflow run. \\
+\key{gh run list} & List recent workflow runs with filters. \\
+\key{gh run rerun} & Rerun all, failed, or selected jobs according to flags. \\
+\key{gh run view} & Show a run summary, jobs, logs, or web page. \\
+\key{gh run watch} & Poll and display a run's progress until completion. \\
+\end{subcommands}
+
+\begin{commandbox}{gh cache}
+List or delete GitHub Actions caches. Caches accelerate workflows; removing them may slow a
+later run but should not replace required source or release artifacts.
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh cache delete} & Delete a cache by ID/key, or delete all selected caches with the documented flag. \\
+\key{gh cache list} & List Actions caches with filters and sorting. \\
+\end{subcommands}
+
+\begin{commandbox}{gh secret}
+Create/update, list, or delete encrypted secrets at repository, environment, organization,
+or user/Codespaces scope, depending on flags.
+\begin{terminal}
+$ gh secret list
+$ gh secret set API_TOKEN
+\end{terminal}
+Without a value argument, \key{set} can securely prompt/read input. Avoid putting secret
+values directly in a command line that shell history or process listings might expose.
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh secret delete} & Delete a named secret at the selected scope. \\
+\key{gh secret list} & List secret names and metadata; secret values are not displayed. \\
+\key{gh secret set} & Encrypt and create or update one secret, or import multiple values as documented. \\
+\end{subcommands}
+
+\begin{commandbox}{gh variable}
+Manage non-secret Actions/Dependabot variables at repository, environment, or organization
+scope. Variables are readable configuration and must not contain credentials.
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh variable delete} & Delete a named variable at the selected scope. \\
+\key{gh variable get} & Print a variable's value. \\
+\key{gh variable list} & List variable names and values at the selected scope. \\
+\key{gh variable set} & Create or update a variable. \\
+\end{subcommands}
+
+\section{Codespaces and account keys}
+
+\begin{commandbox}{gh codespace}
+Create, inspect, connect to, and manage GitHub Codespaces. The alias is \key{gh cs}.
+Codespaces may consume billable compute/storage and can expose forwarded ports.
+\begin{terminal}
+$ gh codespace list
+$ gh codespace create
+$ gh codespace ssh
+$ gh codespace stop
+\end{terminal}
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh codespace code} & Open a codespace in Visual Studio Code. \\
+\key{gh codespace cp} & Copy files between the local and codespace filesystems using scp-like syntax. \\
+\key{gh codespace create} & Create a codespace for a repository/branch with selected resources. \\
+\key{gh codespace delete} & Permanently delete one or more codespaces. \\
+\key{gh codespace edit} & Change editable codespace properties such as machine type. \\
+\key{gh codespace jupyter} & Open a codespace in JupyterLab. \\
+\key{gh codespace list} & List available codespaces and their state. \\
+\key{gh codespace logs} & Access codespace creation or service logs. \\
+\key{gh codespace ports} & List ports for a codespace. \\
+\key{gh codespace ports forward} & Forward one or more remote ports to local ports. \\
+\key{gh codespace ports visibility} & Set a forwarded port's visibility to private, organization, or public. \\
+\key{gh codespace rebuild} & Rebuild the codespace container, potentially discarding container-only changes. \\
+\key{gh codespace ssh} & Open an SSH session or run a command in a codespace. \\
+\key{gh codespace stop} & Stop a running codespace without deleting it. \\
+\key{gh codespace view} & Display details about a codespace. \\
+\end{subcommands}
+
+\begin{warningbox}[Cloud environment safety]
+Commit or otherwise save important changes before rebuild/delete. Public port visibility can
+expose a service to the internet; use the least visibility needed and follow organization policy.
+\end{warningbox}
+
+\begin{commandbox}{gh ssh-key}
+Manage public SSH keys registered with the GitHub account. These are account keys, unlike
+repository-specific deploy keys under \key{gh repo deploy-key}.
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh ssh-key add} & Upload a public SSH key and optional title/type metadata. \\
+\key{gh ssh-key delete} & Remove an account SSH key by ID. \\
+\key{gh ssh-key list} & List SSH keys registered with the account. \\
+\end{subcommands}
+
+\begin{commandbox}{gh gpg-key}
+Manage GPG public keys registered with the GitHub account for signature verification display.
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh gpg-key add} & Upload a GPG public key. \\
+\key{gh gpg-key delete} & Remove a registered GPG key by ID. \\
+\key{gh gpg-key list} & List GPG keys registered with the account. \\
+\end{subcommands}
+
+\section{Search, APIs, and supply-chain evidence}
+
+\begin{commandbox}{gh search}
+Search across GitHub code, commits, issues, pull requests, or repositories. Query qualifiers
+can narrow owner, language, state, labels, dates, and more.
+\begin{terminal}
+$ gh search repos "command line" --language Go
+$ gh search issues "crash" --repo cli/cli --state open
+$ gh search code "TODO" --owner cli
+\end{terminal}
+Use \key{--} before a query term beginning with a hyphen so the shell/CLI does not interpret
+it as a flag.
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh search code} & Search file content indexed by GitHub. \\
+\key{gh search commits} & Search commit metadata/messages across GitHub. \\
+\key{gh search issues} & Search issues, with GitHub search qualifiers and flags. \\
+\key{gh search prs} & Search pull requests. \\
+\key{gh search repos} & Search repositories. \\
+\end{subcommands}
+
+\begin{commandbox}{gh api}
+Make an authenticated request to a GitHub REST endpoint or to the GraphQL API, then print or
+format the response. This is the power tool for operations without a dedicated \key{gh}
+command.
+\begin{terminal}
+$ gh api repos/{owner}/{repo}/releases
+$ gh api repos/{owner}/{repo}/issues --paginate --jq '.[].title'
+$ gh api graphql -f query='{ viewer { login } }'
+\end{terminal}
+Placeholders such as \key{{owner}} and \key{{repo}} can be filled from current repository
+context. Use \key{--hostname} for another authenticated GitHub host.
+\end{commandbox}
+
+\begin{warningbox}[API requests can mutate data]
+The default is generally GET, but supplying fields may select POST unless a method is specified.
+\key{--method}, request fields, and endpoint determine the effect. Read the API endpoint
+documentation and use a read-only request first when possible. Never print tokens in headers or logs.
+\end{warningbox}
+
+\begin{commandbox}{gh attestation}
+Download or verify artifact attestations and obtain trusted-root data for offline verification.
+Verification evaluates signed provenance claims; it does not guarantee that an artifact is
+bug-free or safe to execute.
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh attestation download} & Download attestations for a file or OCI image for offline use. \\
+\key{gh attestation trusted-root} & Output trusted-root JSONL data, commonly for offline verification. \\
+\key{gh attestation verify} & Verify an artifact or OCI image against GitHub attestations and an expected owner/repository. \\
+\end{subcommands}
+
+\section{Configuration, aliases, extensions, and completion}
+
+\begin{commandbox}{gh config}
+Read or change GitHub CLI settings such as Git protocol, editor, prompting, pager, browser,
+and accessible output behavior.
+\begin{terminal}
+$ gh config list
+$ gh config get git_protocol
+$ gh config set git_protocol ssh
+\end{terminal}
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh config clear-cache} & Clear GitHub CLI's local configuration cache. \\
+\key{gh config get} & Print one configuration value, optionally for a specific host. \\
+\key{gh config list} & List recognized configuration keys and values. \\
+\key{gh config set} & Update one configuration value, optionally for a specific host. \\
+\end{subcommands}
+
+\begin{commandbox}{gh alias}
+Create and manage shortcuts that expand to GitHub CLI commands or, for shell aliases, other
+shell commands. Inspect aliases before running them because a friendly name can hide mutations.
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh alias delete} & Delete one alias or all aliases with the explicit flag. \\
+\key{gh alias import} & Import alias definitions from YAML, a file, or standard input. \\
+\key{gh alias list} & List configured aliases and their expansions. \\
+\key{gh alias set} & Create or replace an alias expansion. \\
+\end{subcommands}
+
+\begin{commandbox}{gh extension}
+Install and manage third-party GitHub CLI extensions. Extensions are executable code from
+repositories; installed commands vary by machine and are not part of the 33 built-ins.
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh extension browse} & Open an interactive interface for browsing, installing, or removing extensions. \\
+\key{gh extension create} & Scaffold a new extension project. \\
+\key{gh extension exec} & Execute an installed extension explicitly by name. \\
+\key{gh extension install} & Download and install an extension from a repository. \\
+\key{gh extension list} & List installed extensions/commands. \\
+\key{gh extension remove} & Uninstall an extension. \\
+\key{gh extension search} & Search for GitHub CLI extensions. \\
+\key{gh extension upgrade} & Upgrade one extension or all installed extensions. \\
+\end{subcommands}
+
+\begin{warningbox}[Third-party code]
+Installing or upgrading an extension runs code outside the core GitHub CLI. Check repository
+ownership, source, releases, maintenance, requested authentication, and organization policy.
+\end{warningbox}
+
+\begin{commandbox}{gh completion}
+Generate completion definitions for Bash, Zsh, Fish, or PowerShell so the shell can suggest
+commands and flags. Package-manager installations may configure completion already.
+\begin{terminal}
+$ gh completion --shell bash
+$ gh completion --shell zsh
+\end{terminal}
+Installation paths and shell startup files differ. Follow \key{gh completion --help} for the
+current shell instead of blindly writing to a system directory.
+\end{commandbox}
+
+\section{Preview, aliases, and supporting commands}
+
+\begin{commandbox}{gh skill}
+Install and manage agent skills stored in GitHub repositories: search, preview, install,
+update, validate, and publish them.
+\end{commandbox}
+
+\begin{previewbox}
+The entire \key{gh skill} group is preview in 2.90.0 and may change without notice. A skill
+can contain instructions or other content consumed by an agent; inspect and trust its source
+before installation or use.
+\end{previewbox}
+
+\begin{subcommands}
+\key{gh skill install} & Install one or more agent skills from a GitHub repository (preview). \\
+\key{gh skill preview} & Inspect a skill from a repository without installing it (preview). \\
+\key{gh skill publish} & Validate and publish local skills to a GitHub repository (preview). \\
+\key{gh skill search} & Search GitHub for skills (preview). \\
+\key{gh skill update} & Update installed skills to newer versions (preview). \\
+\end{subcommands}
+
+\begin{commandbox}{gh agent-task}
+Create, list, or view GitHub agent-task sessions associated with repositories and pull
+requests. It also has aliases such as \key{gh agent} and \key{gh agents}.
+\end{commandbox}
+
+\begin{previewbox}
+Agent tasks are preview in 2.90.0. Creating a task causes remote work and may lead to a pull
+request or other repository effects. Review task instructions, permissions, results, and costs.
+\end{previewbox}
+
+\begin{subcommands}
+\key{gh agent-task create} & Create a remote agent task from a description (preview). \\
+\key{gh agent-task list} & List recent agent tasks (preview). \\
+\key{gh agent-task view} & View a task by session ID, PR number/URL/branch, or interactive selection (preview). \\
+\end{subcommands}
+
+\begin{commandbox}{gh copilot}
+Run the separate GitHub Copilot CLI through \key{gh}. If it is absent, this command can
+download it to GitHub CLI's local data directory; \key{--remove} removes that downloaded copy.
+Use \key{--} when flags must be passed through to the Copilot CLI.
+\end{commandbox}
+
+\begin{previewbox}
+This integration is preview in 2.90.0. It may download and execute another program, whose
+commands can use tools or change files. Review its prompt, permissions, allowed tools, and output.
+\end{previewbox}
+
+\begin{commandbox}{gh preview}
+Run unstable commands intended for testing, demonstrations, and GitHub CLI development.
+Ordinary users rarely need this group.
+\end{commandbox}
+
+\begin{subcommands}
+\key{gh preview prompter} & Execute a test program that demonstrates/previews the interactive prompter. \\
+\end{subcommands}
+
+\begin{commandbox}{gh co}
+A built-in top-level alias for \key{gh pr checkout}. It fetches and checks out a pull request
+with Git, so it changes the local working tree and current checkout.
+\begin{terminal}
+$ gh co 123
+# equivalent purpose:
+$ gh pr checkout 123
+\end{terminal}
+\end{commandbox}
+
+\begin{commandbox}{gh licenses}
+Print license information for third-party libraries included in the installed GitHub CLI
+build. This reports the CLI's dependencies; it does not select a license for your repository.
+\end{commandbox}
+
+\section{Environment and accessibility quick reference}
+
+The installed \key{gh help environment} topic documents these commonly useful variables:
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}}
+\toprule
+Variable & Purpose \\
+\midrule
+\endhead
+\key{GH_TOKEN}, \key{GITHUB_TOKEN} & Non-interactive token authentication for \key{github.com}; environment values take precedence over stored credentials. \\
+\key{GH_ENTERPRISE_TOKEN}, \key{GITHUB_ENTERPRISE_TOKEN} & Token authentication for GitHub Enterprise Server. \\
+\key{GH_HOST} & Select the GitHub hostname when context cannot infer it. \\
+\key{GH_REPO} & Select repository context in \key{[HOST/]OWNER/REPO} form. \\
+\key{GH_EDITOR}, \key{GIT_EDITOR}, \key{VISUAL}, \key{EDITOR} & Editor preference, in documented precedence order. \\
+\key{GH_BROWSER}, \key{BROWSER} & Browser preference. \\
+\key{GH_PAGER}, \key{PAGER} & Pager used for long output. \\
+\key{GH_DEBUG} & Enable diagnostic output; \key{api} also logs HTTP detail, which may expose sensitive context. \\
+\key{NO_COLOR} & Disable ANSI color output. \\
+\key{GH_PROMPT_DISABLED} & Disable interactive prompting. \\
+\key{GH_CONFIG_DIR} & Override the directory containing GitHub CLI configuration. \\
+\key{GH_ACCESSIBLE_COLORS} & Preview: request customizable 4-bit accessible colors. \\
+\key{GH_ACCESSIBLE_PROMPTER} & Preview: use prompts designed for screen-reader/braille compatibility. \\
+\key{GH_SPINNER_DISABLED} & Replace spinner animation with a textual progress indicator. \\
+\bottomrule
+\end{longtable}
+
+Environment variables containing tokens are still secrets. Do not store them in committed
+files or echo them in logs. For all documented variables, use \key{gh help environment};
+for accessibility guidance, use \key{gh help accessibility}.
+
+\section{Choose the right command}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.52\textwidth}}
+\toprule
+I want to... & Start with... \\
+\midrule
+\endhead
+Check which account is active & \key{gh auth status} \\
+Confirm the current GitHub repository & \key{gh repo view} \\
+See work relevant to me across repositories & \key{gh status} \\
+List issues in this repository & \key{gh issue list} \\
+Create an issue interactively & \key{gh issue create} \\
+See my pull request status & \key{gh pr status} \\
+Create a PR from my pushed branch & \key{gh pr create --fill} \\
+Review a PR's changes & \key{gh pr diff NUMBER} \\
+Watch PR checks & \key{gh pr checks NUMBER --watch} \\
+Open the current repository in a browser & \key{gh browse} \\
+Clone a GitHub repository & \key{gh repo clone OWNER/REPO} \\
+List recent Actions runs & \key{gh run list} \\
+Inspect failed Actions logs & \key{gh run view RUN_ID --log-failed} \\
+Run a manually dispatchable workflow & \key{gh workflow run WORKFLOW} \\
+List secret names without values & \key{gh secret list} \\
+List a project and its items & \key{gh project list}, then \key{gh project item-list} \\
+Search GitHub repositories & \key{gh search repos QUERY} \\
+Request an API endpoint & \key{gh api ENDPOINT} \\
+Get machine-readable output & A supported command with \key{--json}, then optional \key{--jq} \\
+See exact help & \key{gh COMMAND SUBCOMMAND --help} \\
+See every built-in command form & \key{gh help reference} \\
+\bottomrule
+\end{longtable}
+
+\section{Safety rules worth memorizing}
+
+\begin{enumerate}
+  \item Run \key{gh auth status} and confirm the account/host before a write operation.
+  \item Confirm repository context with \key{gh repo view} or explicit \key{-R OWNER/REPO}.
+  \item Read command-specific help before deletion, merge, transfer, archive, sync, or API mutation.
+  \item Treat tokens and secret values like passwords; keep them out of arguments, logs, screenshots, and commits.
+  \item Remember that \key{gh} often changes GitHub immediately; there may be no local undo.
+  \item Review PR diffs/checks and repository rules before merging.
+  \item Use structured \key{--json} output and exit codes in automation, not screen-formatted text.
+  \item Inspect extensions, skills, aliases, and downloaded tools before trusting or running them.
+  \item Expect preview commands to change; pin/test versions before scripting against them.
+  \item Use least privilege: grant only the account permissions and token scopes required.
+\end{enumerate}
+
+\section{Complete top-level command map}
+
+This map mirrors the categories printed by \key{gh --help}. Every entry has a dedicated
+definition earlier in this document.
+
+\term{Core commands.} \key{auth}, \key{browse}, \key{codespace}, \key{gist}, \key{issue},
+\key{org}, \key{pr}, \key{project}, \key{release}, \key{repo}, \key{skill} (preview).
+
+\term{GitHub Actions commands.} \key{cache}, \key{run}, \key{workflow}.
+
+\term{Built-in alias.} \key{co}, an alias for \key{pr checkout}.
+
+\term{Additional commands.}\par
+\key{agent-task} (preview), \key{alias}, \key{api},
+\key{attestation}, \key{completion}, \key{config}, \key{copilot} (preview),
+\key{extension}, \key{gpg-key}, \key{label}, \key{licenses}, \key{preview},
+\key{ruleset}, \key{search}, \key{secret}, \key{ssh-key}, \key{status}, \key{variable}.
+
+Help topics are not ordinary action commands. Version 2.90.0 lists \key{accessibility},
+\key{actions}, \key{environment}, \key{exit-codes}, \key{formatting}, \key{mintty}, and
+\key{reference}; open one with \key{gh help TOPIC}.
+
+\section{Authoritative sources and next steps}
+
+This guide was developed from the installed \textbf{GitHub CLI 2.90.0} help tree:
+
+\begin{terminal}
+$ gh --help
+$ gh help reference
+$ gh COMMAND --help
+$ gh COMMAND SUBCOMMAND --help
+$ gh help environment
+$ gh help exit-codes
+$ gh help formatting
+$ gh help accessibility
+\end{terminal}
+
+For current official manuals and concepts:
+
+\begin{itemize}
+  \item GitHub CLI manual: \url{https://cli.github.com/manual/}
+  \item GitHub CLI repository: \url{https://github.com/cli/cli}
+  \item GitHub documentation: \url{https://docs.github.com/}
+\end{itemize}
+
+Practice with read-only commands first: \key{gh auth status}, \key{gh repo view},
+\key{gh issue list}, \key{gh pr list}, and \key{gh run list}. Then use a disposable
+repository to practice creating and closing issues or pull requests before changing important
+team repositories.
+
+\vfill
+\begin{center}
+\textcolor{Muted}{\small Exact behavior is defined by your installed GitHub CLI help and the permissions of the active account.}
+\end{center}
+
+\end{document}

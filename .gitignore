@@ -1,0 +1,15 @@
+# LaTeX intermediate files (compiled PDFs remain tracked)
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+_minted-*/
+
+# Editor and operating-system clutter
+*~
+.DS_Store
+.idea/
+.vscode/
