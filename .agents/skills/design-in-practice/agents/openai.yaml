@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design in Practice"
+  short_description: "Frame problems and compare design approaches"
+  default_prompt: "Use $design-in-practice to frame this problem, compare approaches, and produce auditable design artifacts."
